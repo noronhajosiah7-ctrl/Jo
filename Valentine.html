@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nicole 💖</title>
+
+<!-- Romantic font -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff758c, #ffb3c6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Great Vibes', cursive;
+  overflow: hidden;
+  text-align: center;
+  position: relative;
+}
+
+/* Background floating hearts */
+.bg-heart {
+  position: absolute;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  pointer-events: none;
+  animation: drift linear forwards;
+}
+
+@keyframes drift {
+  0% { transform: translateY(0) rotate(0deg); opacity:1; }
+  100% { transform: translateY(-100vh) rotate(360deg); opacity:0; }
+}
+
+.container {
+  width: 100%;
+  max-width: 500px;
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  font-size: 2.8rem;
+  color: white;
+  margin-bottom: 40px;
+  text-shadow: 2px 2px 10px rgba(0,0,0,0.25);
+}
+
+/* Yes and No buttons */
+button {
+  font-size: 1.4rem;
+  padding: 14px 32px;
+  border-radius: 40px;
+  border: none;
+  cursor: pointer;
+  position: absolute;
+  transition: transform 0.2s ease;
+}
+
+#yes {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ff2e63;
+  color: white;
+}
+
+#no {
+  background: white;
+  color: #ff2e63;
+}
+
+/* Celebration */
+.hidden { display: none; }
+
+.celebrate h1 {
+  animation: pulse 1s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+/* Celebration hearts */
+.heart {
+  position: absolute;
+  bottom: 0;
+  font-size: 20px;
+  animation: floatUp 3s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  to {
+    transform: translateY(-100vh) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Fireworks */
+.firework {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: yellow;
+  border-radius: 50%;
+  animation: explode 1s forwards;
+}
+
+@keyframes explode {
+  0% { transform: scale(1); opacity:1; }
+  100% { transform: scale(3) translate(var(--dx), var(--dy)); opacity:0; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="background-hearts"></div>
+
+<div class="container" id="question">
+  <h1>Nicole, will you be my Valentine? 💖</h1>
+  <button id="yes">Yes</button>
+  <button id="no">No 🙃</button>
+</div>
+
+<div class="container hidden celebrate" id="celebration">
+  <h1>Yaayy, I’m the luckiest man in the world! 💖</h1>
+  <p style="color:white;font-size:1.2rem;">– Josiah</p>
+  <p style="color:white;font-size:1.1rem;">Tap anywhere for more hearts & fireworks 💘</p>
+</div>
+
+<audio id="music" loop>
+  <source src="celebration-music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const question = document.getElementById("question");
+const celebration = document.getElementById("celebration");
+const music = document.getElementById("music");
+const bgHeartsContainer = document.getElementById("background-hearts");
+
+// continuously move No button
+function moveNo() {
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+}
+
+// move No every 500ms automatically
+setInterval(moveNo, 500);
+
+// Yes clicked → celebration
+yesBtn.addEventListener("click", () => {
+  question.classList.add("hidden");
+  celebration.classList.remove("hidden");
+  music.play();
+  spawnHearts(50);
+  spawnFireworks(25);
+});
+
+// Tap anywhere → more hearts/fireworks
+document.body.addEventListener("click", () => {
+  if (!celebration.classList.contains("hidden")) {
+    spawnHearts(20);
+    spawnFireworks(10);
+  }
+});
+
+// Background drifting hearts
+function spawnBackgroundHeart() {
+  const heart = document.createElement("div");
+  heart.className = "bg-heart";
+  heart.innerText = "💖";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.fontSize = (12 + Math.random()*12) + "px";
+  heart.style.animationDuration = (5 + Math.random()*5) + "s";
+  bgHeartsContainer.appendChild(heart);
+  setTimeout(()=>heart.remove(), 10000);
+}
+setInterval(spawnBackgroundHeart, 400);
+
+// Celebration hearts
+function spawnHearts(count) {
+  for (let i=0;i<count;i++){
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💖";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.fontSize = (16 + Math.random()*25) + "px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),3000);
+  }
+}
+
+// Fireworks
+function spawnFireworks(count){
+  for(let i=0;i<count;i++){
+    const fire = document.createElement("div");
+    fire.className = "firework";
+    fire.style.left = Math.random()*window.innerWidth + "px";
+    fire.style.top = Math.random()*window.innerHeight + "px";
+    fire.style.setProperty('--dx', (Math.random()*200-100) + 'px');
+    fire.style.setProperty('--dy', (Math.random()*200-100) + 'px');
+    document.body.appendChild(fire);
+    setTimeout(()=>fire.remove(),1000);
+  }
+}
+</script>
+
+</body>
+</html>
